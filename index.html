@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2 Anos de Amor - Nossa Jornada</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #ff3e6c;
+            --secondary-color: #ff93b5;
+            --accent-color: #ff6b95;
+            --dark-color: #3a0f2b;
+            --light-color: #fff5f9;
+            --glass-bg: rgba(255, 255, 255, 0.15);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --glass-shadow: rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, #ff3e6c 0%, #8a2be2 100%);
+            color: white;
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-attachment: fixed;
+        }
+
+        #root {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        /* Glassmorphism base style */
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px 0 var(--glass-shadow);
+            padding: 30px;
+            margin-bottom: 30px;
+            transition: all 0.3s ease;
+        }
+
+        .glass:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.15);
+        }
+
+        /* Header styles */
+        .header {
+            text-align: center;
+            padding: 40px 0;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            z-index: -1;
+        }
+
+        .header h1 {
+            font-family: 'Pacifico', cursive;
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.2);
+            background: linear-gradient(to right, #fff, #ffd6e7);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Navigation */
+        .nav {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .nav-item {
+            padding: 12px 25px;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Intro section */
+        .intro {
+            text-align: center;
+            position: relative;
+            padding: 40px;
+        }
+
+        .heart-container {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 30px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .heart-main {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: var(--primary-color);
+            transform: rotate(45deg);
+            box-shadow: 0 0 30px var(--primary-color);
+        }
+
+        .heart-main:before, .heart-main:after {
+            content: "";
+            width: 100%;
+            height: 100%;
+            background: var(--primary-color);
+            border-radius: 50%;
+            position: absolute;
+        }
+
+        .heart-main:before {
+            top: -50%;
+            left: 0;
+        }
+
+        .heart-main:after {
+            top: 0;
+            left: -50%;
+        }
+
+        .intro p {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* Gallery */
+        .gallery-container {
+            position: relative;
+            margin: 30px auto;
+            max-width: 900px;
+        }
+
+        .gallery {
+            display: flex;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+            margin-bottom: 20px;
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            gap: 20px;
+            scrollbar-width: none;
+        }
+
+        .gallery::-webkit-scrollbar {
+            display: none;
+        }
+
+        .gallery-item {
+            scroll-snap-align: start;
+            height: 350px;
+            min-width: 280px;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.05);
+        }
+
+        .gallery-item::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 40%;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .gallery-item:hover::after {
+            opacity: 1;
+        }
+
+        .gallery-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .gallery-nav:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .gallery-prev {
+            left: -25px;
+        }
+
+        .gallery-next {
+            right: -25px;
+        }
+
+        .gallery-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .gallery-btn {
+            padding: 12px 25px;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .gallery-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-3px);
+        }
+
+        /* Map section */
+        .map-section {
+            position: relative;
+        }
+
+        #map {
+            height: 500px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.1);
+            z-index: 1;
+        }
+
+        .map-overlay {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 15px;
+            z-index: 2;
+        }
+
+        .map-legend {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+        }
+
+        .legend-pin {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+        }
+
+        .pin-first {
+            background: #ff3e6c;
+        }
+
+        .pin-kiss {
+            background: #ff6b95;
+        }
+
+        .pin-special {
+            background: #ff93b5;
+        }
+
+        /* Music section */
+        .music-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .spotify-embed {
+            width: 100%;
+            max-width: 700px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .music-message {
+            text-align: center;
+            margin-top: 20px;
+            font-style: italic;
+            opacity: 0.9;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 40px;
+            margin-top: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            z-index: -1;
+        }
+
+        .footer p {
+            margin-bottom: 15px;
+        }
+
+        .secret-message {
+            position: relative;
+            cursor: pointer;
+            display: inline-block;
+            padding: 10px 20px;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .secret-message:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .secret-text {
+            opacity: 0;
+            position: absolute;
+            top: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 15px;
+            border-radius: 20px;
+            white-space: nowrap;
+            transition: all 0.3s ease;
+        }
+
+        .secret-message:hover .secret-text {
+            opacity: 1;
+            top: -50px;
+        }
+
+        /* Animations */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Floating elements */
+        .floating-hearts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .floating-heart {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.5);
+            animation: float 5s ease-in-out infinite;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2.5rem;
+            }
+            
+            .nav {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .gallery-item {
+                height: 250px;
+                min-width: 200px;
+            }
+            
+            .gallery-nav {
+                width: 40px;
+                height: 40px;
+            }
+            
+            .gallery-prev {
+                left: -15px;
+            }
+            
+            .gallery-next {
+                right: -15px;
+            }
+            
+            #map {
+                height: 350px;
+            }
+            
+            .map-overlay {
+                position: relative;
+                bottom: unset;
+                left: unset;
+                margin-top: 15px;
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 1s ease forwards;
+        }
+
+        .delay-1 { animation-delay: 0.2s; }
+        .delay-2 { animation-delay: 0.4s; }
+        .delay-3 { animation-delay: 0.6s; }
+        .delay-4 { animation-delay: 0.8s; }
+        .delay-5 { animation-delay: 1s; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // Componente principal do aplicativo
+        function App() {
+            return (
+                <div className="app-container">
+                    <Header />
+                    <Navigation />
+                    <IntroSection />
+                    <GallerySection />
+                    <MapSection />
+                    <MusicSection />
+                    <Footer />
+                    <FloatingHearts />
+                </div>
+            );
+        }
+
+        // Componente do cabeçalho
+        function Header() {
+            return (
+                <header className="header glass fade-in">
+                    <h1>2 Anos de Nós</h1>
+                    <p>Uma jornada de amor, risos e momentos inesquecíveis</p>
+                </header>
+            );
+        }
+
+        // Componente de navegação
+        function Navigation() {
+            return (
+                <nav className="nav fade-in delay-1">
+                    <a href="#galeria" className="nav-item">
+                        <i className="fas fa-images"></i>
+                        Nossa Galeria
+                    </a>
+                    <a href="#mapa" className="nav-item">
+                        <i className="fas fa-map-marker-alt"></i>
+                        Nossos Lugares
+                    </a>
+                    <a href="#musicas" className="nav-item">
+                        <i className="fas fa-music"></i>
+                        Nossa Trilha Sonora
+                    </a>
+                </nav>
+            );
+        }
+
+        // Componente de introdução
+        function IntroSection() {
+            return (
+                <section id="intro" className="intro glass fade-in delay-2">
+                    <div className="heart-container">
+                        <div className="heart-main"></div>
+                    </div>
+                    <p>Dois anos se passaram desde que nossas vidas se entrelaçaram para sempre. Cada momento ao seu lado é um presente que eu guardo com todo o carinho do meu coração. Este site é uma pequena lembrança de tudo que vivemos até agora e de tudo que ainda está por vir.</p>
+                </section>
+            );
+        }
+
+        // Componente da galeria
+        function GallerySection() {
+            const [photos, setPhotos] = useState([
+                'https://placehold.co/600x400/ff3e6c/white?text=Nossa+Foto+1',
+                'https://placehold.co/600x400/ff6b95/white?text=Nossa+Foto+2',
+                'https://placehold.co/600x400/ff93b5/white?text=Nossa+Foto+3',
+                'https://placehold.co/600x400/8a2be2/white?text=Nossa+Foto+4',
+                'https://placehold.co/600x400/3a0f2b/white?text=Nossa+Foto+5',
+                'https://placehold.co/600x400/ff3e6c/white?text=Nossa+Foto+6'
+            ]);
+            
+            const galleryRef = useRef(null);
+            const [isDancing, setIsDancing] = useState(false);
+
+            const scrollGallery = (direction) => {
+                if (galleryRef.current) {
+                    const scrollAmount = 300;
+                    galleryRef.current.scrollBy({
+                        left: direction === 'next' ? scrollAmount : -scrollAmount,
+                        behavior: 'smooth'
+                    });
+                }
+            };
+
+            const shufflePhotos = () => {
+                const shuffled = [...photos].sort(() => Math.random() - 0.5);
+                setPhotos(shuffled);
+                
+                // Efeito visual de embaralhamento
+                if (galleryRef.current) {
+                    galleryRef.current.style.animation = 'shake 0.5s';
+                    setTimeout(() => {
+                        if (galleryRef.current) {
+                            galleryRef.current.style.animation = '';
+                        }
+                    }, 500);
+                }
+            };
+
+            const toggleDance = () => {
+                setIsDancing(!isDancing);
+            };
+
+            return (
+                <section id="galeria" className="glass fade-in delay-3">
+                    <h2><i className="fas fa-heart"></i> Nossa Galeria Maluca</h2>
+                    <div className="gallery-container">
+                        <div className="gallery" ref={galleryRef}>
+                            {photos.map((photo, index) => (
+                                <div className={`gallery-item ${isDancing ? 'dancing' : ''}`} key={index}>
+                                    <img src={photo} alt={`Nossa foto ${index + 1}`} />
+                                </div>
+                            ))}
+                        </div>
+                        <button className="gallery-nav gallery-prev" onClick={() => scrollGallery('prev')}>
+                            <i className="fas fa-chevron-left"></i>
+                        </button>
+                        <button className="gallery-nav gallery-next" onClick={() => scrollGallery('next')}>
+                            <i className="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                    <div className="gallery-controls">
+                        <button className="gallery-btn" onClick={shufflePhotos}>
+                            <i className="fas fa-random"></i>
+                            Embaralhar
+                        </button>
+                        <button className="gallery-btn" onClick={toggleDance}>
+                            <i className="fas fa-music"></i>
+                            {isDancing ? 'Parar de dançar!' : 'Fazer as fotos dançarem!'}
+                        </button>
+                    </div>
+                </section>
+            );
+        }
+
+        // Componente do mapa
+        function MapSection() {
+            const mapRef = useRef(null);
+            const mapInstance = useRef(null);
+
+            useEffect(() => {
+                // Inicializar o mapa
+                if (mapRef.current && !mapInstance.current) {
+                    mapInstance.current = L.map(mapRef.current).setView([-23.469613, -47.430505], 14);
+                    
+                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                    }).addTo(mapInstance.current);
+
+                    // Adicionar marcadores
+                    const firstDateMarker = L.marker([-23.5015, -47.4526]).addTo(mapInstance.current)
+                        .bindPopup("<b>Nosso primeiro encontro</b><br>Onde tudo começou...")
+                        .openPopup();
+
+                    const firstKissMarker = L.marker([-23.5030, -47.4580]).addTo(mapInstance.current)
+                        .bindPopup("<b>Nosso primeiro beijo</b><br>Um momento mágico!");
+
+                    const specialPlaceMarker = L.marker([-23.4990, -47.4460]).addTo(mapInstance.current)
+                        .bindPopup("<b>Nosso lugar especial</b><br>Onde sempre voltamos!");
+                }
+            }, []);
+
+            return (
+                <section id="mapa" className="map-section glass fade-in delay-4">
+                    <h2><i className="fas fa-map-marked-alt"></i> Mapa do Nosso Amor em Sorocaba</h2>
+                    <div id="map" ref={mapRef}></div>
+                    <div className="map-overlay">
+                        <div className="map-legend">
+                            <div className="legend-item">
+                                <span className="legend-pin pin-first"></span>
+                                Nosso primeiro encontro
+                            </div>
+                            <div className="legend-item">
+                                <span className="legend-pin pin-kiss"></span>
+                                Nosso primeiro beijo
+                            </div>
+                            <div className="legend-item">
+                                <span className="legend-pin pin-special"></span>
+                                Lugar especial
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            );
+        }
+
+        // Componente de música
+        function MusicSection() {
+            return (
+                <section id="musicas" className="glass fade-in delay-5">
+                    <h2><i className="fas fa-headphones-alt"></i> Nossa Playlist</h2>
+                    <div className="music-container">
+                        <div className="spotify-embed">
+                            <iframe 
+                                src="https://open.spotify.com/embed/playlist/37i9dQZF1DX4dyzvuaRJ0n" 
+                                width="100%" 
+                                height="380" 
+                                frameBorder="0" 
+                                allowtransparency="true" 
+                                allow="encrypted-media"
+                                title="Nossa Playlist"
+                            ></iframe>
+                        </div>
+                        <div className="music-message">
+                            <p>Cada música nos lembra de um momento especial que vivemos juntos.</p>
+                        </div>
+                    </div>
+                </section>
+            );
+        }
+
+        // Componente do rodapé
+        function Footer() {
+            return (
+                <footer className="footer glass">
+                    <p>Feito com <i className="fas fa-heart" style={{color: '#ff3e6c'}}></i> para você, meu amor. Obrigada por esses dois anos incríveis!</p>
+                    <div className="secret-message">
+                        Passe o mouse aqui 👉
+                        <span className="secret-text">Eu te amo mais do que palavras podem dizer!</span>
+                    </div>
+                </footer>
+            );
+        }
+
+        // Componente de corações flutuantes
+        function FloatingHearts() {
+            const [hearts, setHearts] = useState([]);
+
+            useEffect(() => {
+                // Criar corações iniciais
+                const initialHearts = Array.from({ length: 15 }, (_, i) => ({
+                    id: i,
+                    left: `${Math.random() * 100}%`,
+                    top: `${Math.random() * 100}%`,
+                    size: `${Math.random() * 20 + 10}px`,
+                    delay: `${Math.random() * 5}s`,
+                    duration: `${Math.random() * 10 + 10}s`
+                }));
+                setHearts(initialHearts);
+            }, []);
+
+            return (
+                <div className="floating-hearts">
+                    {hearts.map(heart => (
+                        <div 
+                            key={heart.id}
+                            className="floating-heart"
+                            style={{
+                                left: heart.left,
+                                top: heart.top,
+                                fontSize: heart.size,
+                                animationDelay: heart.delay,
+                                animationDuration: heart.duration
+                            }}
+                        >
+                            ❤️
+                        </div>
+                    ))}
+                </div>
+            );
+        }
+
+        // Renderizar o aplicativo
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+</body>
+</html>
